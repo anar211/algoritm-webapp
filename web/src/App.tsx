@@ -130,7 +130,9 @@ export function App() {
 
   const top = stack[stack.length - 1];
   const key = `${stack.length}:${JSON.stringify(top)}`;
-  useEffect(() => window.scrollTo({ top: 0 }), [key]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 }); // без return: в новых Chrome scrollTo возвращает Promise, а не функцию очистки
+  }, [key]);
 
   return (
     <div className="app">
