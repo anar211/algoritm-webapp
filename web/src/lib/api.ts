@@ -62,6 +62,8 @@ export interface RatesBoard {
   usdt: Record<string, UsdtRate>;
   ladders: Record<string, { fresh: boolean; checkedAt: string; label: string; steps: Step[] }>;
 }
+export interface MarketItem { symbol: 'BTC' | 'ETH' | 'TON'; name: string; usd: number | null; rub: number | null; change24h: number | null; spark: number[]; stale: boolean }
+export interface MarketBoard { reference: true; source: string | null; demo: boolean; updatedAt: string | null; staleAfterSec: number; items: MarketItem[] }
 export interface Money { amount: string | null; cur: string }
 export interface QuoteRes {
   code: string; side: 'buy' | 'sell'; product: string; title: string; rate: string;

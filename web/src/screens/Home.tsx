@@ -5,6 +5,7 @@ import { isStale, useRates } from '../lib/hooks';
 import { ago, officeNow, rate } from '../lib/format';
 import { haptic, inTelegram, tg } from '../lib/tg';
 import type { RatesBoard } from '../lib/api';
+import { CryptoCard } from './Crypto';
 
 const CASH_ROWS: { code: string; ico: string; sub: string; tone: string }[] = [
   { code: 'USD_NEW', ico: '$', sub: '₽ за 1 $, нового образца', tone: 'usd' },
@@ -279,6 +280,8 @@ export function Home() {
           ))}
         </div>
       </div>
+
+      <CryptoCard />
 
       <button className="card card-press row section" style={{ width: '100%', textAlign: 'left' }} onClick={() => push({ name: 'alerts' })}>
         <span className="tile-ico">

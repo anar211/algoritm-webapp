@@ -35,6 +35,7 @@ import {
 import { deliverManagerMessage, ensureDealContext, listMessages, sendClientMessage } from './services/chat.js';
 import { CreateAlertSchema, createAlert, deleteAlert, listAlerts } from './services/alerts.js';
 import { ingestRates, ratesBoard, ratesHealth, usdtQuote } from './services/rates.js';
+import { marketBoard } from './services/market.js';
 import { RatesPushSchema } from './rates/repository.js';
 import { demoStep } from './services/demo.js';
 import { MAX_UPLOAD_BYTES, readSignedUpload, saveUpload } from './services/uploads.js';
@@ -112,6 +113,7 @@ export function createApp(ctx: AppContext) {
   );
 
   app.get('/api/rates', h(async (_req, res) => res.json(await ratesBoard(ctx))));
+  app.get('/api/market', h(async (_req, res) => res.json(await marketBoard(ctx))));
   app.get('/api/usdt/quote', h(async (_req, res) => res.json(await usdtQuote(ctx))));
 
   // Калькулятор доступен и в браузерном превью; расчёт всегда серверный

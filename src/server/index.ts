@@ -8,6 +8,7 @@ import { DryRunCrmAdapter, HttpCrmAdapter, processOutbox } from './crm/adapter.j
 import { SimulatedRatesProvider } from './rates/provider.js';
 import { ingestRates } from './services/rates.js';
 import { expireDeals } from './services/deals.js';
+import { refreshMarket } from './services/market.js';
 import type { AppContext } from './context.js';
 
 async function main() {
@@ -59,6 +60,12 @@ async function main() {
     every(cfg.RATES_SIMULATOR_INTERVAL_SEC * 1000, 'rates', async () => {
       const { sentAt, rates } = await provider.fetch();
       await ingestRates(ctx, rates, provider.name, sentAt);
+    });
+  }
+  if (cfg.MARKET_FEED !== 'off') {
+    every(Math.max(60, cfg.MARKET_REFRESH_SEC) * 1000, 'market', async () => {
+      const r = await refreshMarket(ctx);
+      if (r.error) console.warn(`[market] источник недоступен (${r.error}), сейчас: ${r.source}`);
     });
   }
   every(5_000, 'outbox', () => processOutbox(db, ctx.crm));
