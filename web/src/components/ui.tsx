@@ -138,11 +138,11 @@ export function useBackButton(enabled: boolean) {
       haptic.impact('light');
       back();
     };
-    tg!.BackButton.onClick(handler);
-    tg!.BackButton.show();
+    tgSafe(() => tg!.BackButton.onClick(handler));
+    tgSafe(() => tg!.BackButton.show());
     return () => {
-      tg!.BackButton.offClick(handler);
-      tg!.BackButton.hide();
+      tgSafe(() => tg!.BackButton.offClick(handler));
+      tgSafe(() => tg!.BackButton.hide());
     };
   }, [enabled, back]);
 }
@@ -166,38 +166,46 @@ export function NavHeader({ title, right }: { title: string; right?: ReactNode }
 }
 
 /* ── Главная кнопка: нативная MainButton в Telegram, иначе — своя ─── */
+const HEX = /^#[0-9a-f]{6}$/i;
+/** Telegram принимает только #RRGGBB и непустой текст ≤ 64 символов — иначе WebAppBottomButtonParamInvalid. */
+function safeButtonParams(text: string, active: boolean) {
+  const t = (text || 'Продолжить').replace(/\s+/g, ' ').trim().slice(0, 64) || 'Продолжить';
+  const color = active ? '#5B2BEF' : '#9C8BE0';
+  return { text: t, color: HEX.test(color) ? color : '#5B2BEF', text_color: '#FFFFFF', is_active: active, is_visible: true };
+}
+function tgSafe(fn: () => void) {
+  try {
+    fn();
+  } catch (e) {
+    console.warn('[tg] button call failed', e);
+  }
+}
+
 export function MainCta({ text, onClick, disabled, loading }: { text: string; onClick: () => void; disabled?: boolean; loading?: boolean }) {
   const cb = useRef(onClick);
   cb.current = onClick;
+  const native = hasNativeMainButton;
   useEffect(() => {
-    if (!hasNativeMainButton) return;
+    if (!native) return;
     const mb = tg!.MainButton;
     const handler = () => {
       haptic.impact('medium');
       cb.current();
     };
-    mb.onClick(handler);
+    tgSafe(() => mb.onClick(handler));
     return () => {
-      mb.offClick(handler);
-      mb.hideProgress();
-      mb.hide();
+      tgSafe(() => mb.offClick(handler));
+      tgSafe(() => mb.hideProgress());
+      tgSafe(() => mb.hide());
     };
-  }, []);
+  }, [native]);
   useEffect(() => {
-    if (!hasNativeMainButton) return;
+    if (!native) return;
     const mb = tg!.MainButton;
-    const css = getComputedStyle(document.documentElement);
-    mb.setParams({
-      text,
-      color: disabled ? css.getPropertyValue('--line-strong').trim() || '#C9BFF0' : '#5B2BEF',
-      text_color: '#FFFFFF',
-      is_active: !disabled && !loading,
-      is_visible: true,
-    });
-    if (loading) mb.showProgress(false);
-    else mb.hideProgress();
-  }, [text, disabled, loading]);
-  if (hasNativeMainButton) return null;
+    tgSafe(() => mb.setParams(safeButtonParams(text, !disabled && !loading)));
+    tgSafe(() => (loading ? mb.showProgress(false) : mb.hideProgress()));
+  }, [native, text, disabled, loading]);
+  if (native) return null;
   return (
     <div className="cta-bar">
       <button className="btn btn-primary btn-block" disabled={disabled || loading} onClick={onClick}>

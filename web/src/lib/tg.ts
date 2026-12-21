@@ -114,10 +114,18 @@ export function applyTheme() {
   set('--tg-hint', p.hint_color);
   try {
     if (tg && atLeast('6.1')) {
-      const bg = getComputedStyle(root).getPropertyValue('--bg-page').trim() || (scheme === 'dark' ? '#0E0927' : '#F3F0FF');
+      // Telegram принимает только #RRGGBB: берём цвет темы клиента или фирменный, CSS-переменные не передаём
+      const cand = scheme === 'dark' ? (p.secondary_bg_color ?? p.bg_color ?? '#0E0927') : '#F3F0FF';
+      const bg = /^#[0-9a-f]{6}$/i.test(cand) ? cand : scheme === 'dark' ? '#0E0927' : '#F3F0FF';
       tg.setHeaderColor(bg);
       tg.setBackgroundColor(bg);
-      if (atLeast('7.10')) tg.setBottomBarColor?.(bg);
+      if (atLeast('7.10')) {
+        try {
+          tg.setBottomBarColor?.(bg);
+        } catch {
+          /* noop */
+        }
+      }
     }
   } catch {
     /* noop */
@@ -146,7 +154,7 @@ export function setVerticalSwipes(enabled: boolean) {
   }
 }
 
-export const hasNativeMainButton = Boolean(tg);
+export const hasNativeMainButton = Boolean(tg && atLeast('6.0') && tg.MainButton);
 export const hasNativeBackButton = Boolean(tg && atLeast('6.1'));
 
 export function openLink(url: string) {
