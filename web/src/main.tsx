@@ -9,13 +9,30 @@ import './styles.css';
 import { initTelegram } from './lib/tg';
 import { App } from './App';
 
-initTelegram();
+// Последний рубеж: если что-то упало вне React-границ, показываем понятный экран вместо пустоты
+function showFatal(msg: string) {
+  const el = document.getElementById('root');
+  if (!el || el.childElementCount > 0) return;
+  el.innerHTML = '<div style="padding:32px 20px;text-align:center;font-family:Manrope,system-ui,sans-serif"><h3>Приложение не загрузилось</h3><p style="color:#6B6390">Обновите страницу или перезапустите приложение.</p><p style="color:#6B6390;font-size:11px" id="fatal-msg"></p></div>';
+  const m = document.getElementById('fatal-msg');
+  if (m) m.textContent = msg.slice(0, 300);
+}
+window.addEventListener('error', (e) => setTimeout(() => showFatal(String(e.message)), 0));
+window.addEventListener('unhandledrejection', (e) => setTimeout(() => showFatal(String((e as PromiseRejectionEvent).reason)), 0));
+
+try {
+  initTelegram();
+} catch (e) {
+  console.error('[tg] init failed', e);
+}
 
 const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: true, retry: 2 } },
 });
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, {
+  onUncaughtError: (err) => setTimeout(() => showFatal(String((err as Error)?.message ?? err)), 0),
+}).render(
   <StrictMode>
     <QueryClientProvider client={qc}>
       <App />
