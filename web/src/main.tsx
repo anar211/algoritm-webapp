@@ -7,6 +7,7 @@ import '@fontsource/manrope/800.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './styles.css';
 import { initTelegram } from './lib/tg';
+import { installFx } from './lib/fx';
 import { App } from './App';
 
 // Последний рубеж: если что-то упало вне React-границ, показываем понятный экран вместо пустоты
@@ -24,6 +25,11 @@ try {
   initTelegram();
 } catch (e) {
   console.error('[tg] init failed', e);
+}
+try {
+  installFx();
+} catch (e) {
+  console.error('[fx] init failed', e);
 }
 
 const qc = new QueryClient({

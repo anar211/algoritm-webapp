@@ -2,7 +2,7 @@ import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { Icon, Toast } from './components/ui';
 import { useNav, useSource, type Route, type Tab } from './lib/store';
 import { useConfig, useDeals } from './lib/hooks';
-import { devFlags, startParam } from './lib/tg';
+import { devFlags, haptic, startParam } from './lib/tg';
 import { Home } from './screens/Home';
 import { Exchange } from './screens/Exchange';
 import { Invoice, Worn, Xfer } from './screens/Services';
@@ -49,10 +49,18 @@ function TabBar({ current }: { current: Tab }) {
   const tab = useNav((s) => s.tab);
   const { data } = useDeals();
   const active = (data ?? []).filter((d) => ['pending', 'confirmed', 'in_cashdesk'].includes(d.status)).length;
+  const idx = Math.max(0, TABS.findIndex((x) => x.tab === current));
   return (
     <nav className="tabbar" aria-label="Разделы">
+      <span className="tab-pill" aria-hidden="true" style={{ transform: `translateX(${idx * 100}%)` }} />
       {TABS.map((x) => (
-        <button key={x.tab} className={current === x.tab ? 'on' : ''} onClick={() => tab(x.tab)} aria-current={current === x.tab ? 'page' : undefined}>
+        <button
+          key={x.tab}
+          className={current === x.tab ? 'on' : ''}
+          onClick={() => {
+            if (current !== x.tab) haptic.select();
+            tab(x.tab);
+          }} aria-current={current === x.tab ? 'page' : undefined}>
           <Icon name={x.icon} size={22} />
           {x.t}
           {x.tab === 'deals' && active > 0 && <span className="count">{active}</span>}

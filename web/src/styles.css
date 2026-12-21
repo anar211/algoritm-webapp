@@ -521,6 +521,10 @@ h3 {
 .tile:active {
   transform: scale(0.96);
 }
+.tile.tilt {
+  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.965);
+  transition-duration: 0.12s;
+}
 .tile-ico {
   width: 36px;
   height: 36px;
@@ -1298,6 +1302,7 @@ textarea.input {
   border: 1px solid var(--line);
 }
 .tabbar button {
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1312,7 +1317,18 @@ textarea.input {
 }
 .tabbar button.on {
   color: var(--violet-text);
+}
+.tab-pill {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc((100% - 12px) / 4);
+  border-radius: 18px;
   background: var(--tint-violet);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1);
+  pointer-events: none;
 }
 .tabbar .count {
   position: absolute;
@@ -1670,4 +1686,101 @@ textarea.input {
 .board-stale {
   position: relative;
   z-index: 1;
+}
+
+/* ── Тактильные эффекты: волна от касания ────────────────────────── */
+.btn,
+.chip,
+.tile,
+.seg button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tabbar button {
+  overflow: hidden;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, currentColor 0%, transparent 62%);
+  opacity: 0.22;
+  transform: scale(0);
+  animation: ripple 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  z-index: 0;
+}
+.tile.primary .ripple,
+.btn-primary .ripple,
+.board-row .ripple {
+  background: radial-gradient(circle, rgba(200, 245, 96, 0.9) 0%, transparent 62%);
+  opacity: 0.3;
+}
+.board-row {
+  overflow: hidden;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ── Таймер фиксации: прорисовка кольца, «бегущая» точка, смена цвета ── */
+.timer-ring .prog {
+  animation: ring-in 0.9s var(--ease) backwards;
+  transition: stroke-dashoffset 1s linear, stroke 0.6s;
+  filter: drop-shadow(0 0 4px rgba(200, 245, 96, 0.55));
+}
+.timer-ring .tip {
+  fill: #fff;
+  transform-box: view-box;
+  transform-origin: 27px 27px;
+  transition: transform 1s linear, fill 0.6s;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+  animation: tip-in 0.9s var(--ease) backwards;
+}
+@keyframes ring-in {
+  from {
+    stroke-dashoffset: 138.23;
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+.timer {
+  transition: background 0.6s, box-shadow 0.6s;
+}
+.timer.warn .timer-ring .prog {
+  stroke: #ffc35c;
+  filter: drop-shadow(0 0 4px rgba(255, 195, 92, 0.6));
+}
+.timer.urgent .timer-ring .prog {
+  stroke: #ff7a66;
+  filter: drop-shadow(0 0 5px rgba(255, 122, 102, 0.7));
+}
+.timer.urgent {
+  box-shadow: 0 0 0 0 rgba(255, 122, 102, 0.5);
+  animation: urgent 1.6s ease-out infinite;
+}
+.timer.urgent .timer-val {
+  animation: beat 1s ease-in-out infinite;
+}
+@keyframes urgent {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 102, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(255, 122, 102, 0);
+  }
+}
+@keyframes beat {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.timer-val {
+  transform-origin: left center;
 }

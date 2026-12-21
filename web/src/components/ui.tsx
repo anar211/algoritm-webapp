@@ -293,17 +293,25 @@ export function LockTimer({ expiresAt, totalMin = 60, caption }: { expiresAt: st
   const frac = Math.max(0, Math.min(1, left / total));
   const C = 2 * Math.PI * 22;
   const expired = left <= 0;
+  // Чем меньше осталось, тем «теплее» кольцо: лайм → янтарь (< 10 мин) → коралл с пульсом (< 2 мин)
+  const level = expired ? 'expired' : left < 120_000 ? 'urgent' : left < 600_000 ? 'warn' : '';
+  const prev = useRef(level);
+  useEffect(() => {
+    if (prev.current !== level && (level === 'urgent' || level === 'expired')) haptic.notify(level === 'expired' ? 'error' : 'warning');
+    prev.current = level;
+  }, [level]);
   return (
-    <div className={`timer ${expired ? 'expired' : ''}`} role="timer" aria-live="off">
+    <div className={`timer ${level}`} role="timer" aria-live="off">
       {!expired && (
         <svg className="timer-ring" viewBox="0 0 54 54">
           <circle className="track" cx="27" cy="27" r="22" />
           <circle className="prog" cx="27" cy="27" r="22" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} transform="rotate(-90 27 27)" />
+          <circle className="tip" cx="27" cy="5" r="3.2" style={{ transform: `rotate(${(360 * frac).toFixed(2)}deg)` }} />
         </svg>
       )}
       <div>
         <div className="timer-val num">{expired ? 'Время вышло' : mmss(left)}</div>
-        <small>{expired ? 'Зафиксируйте курс заново' : (caption ?? 'Курс закреплён за вами')}</small>
+        <small>{expired ? 'Зафиксируйте курс заново' : level === 'urgent' ? 'Осталось меньше двух минут' : (caption ?? 'Курс закреплён за вами')}</small>
       </div>
     </div>
   );
