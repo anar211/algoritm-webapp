@@ -146,7 +146,7 @@ Deep-links: `/start <product>` и `t.me/algoritm_mini_app_bot?startapp=<product>
 
 ```bash
 npm ci
-npm test                 # 59 автотестов, внешняя БД не нужна (PGlite)
+npm test                 # 60 автотестов, внешняя БД не нужна (PGlite)
 npm run build
 # вариант 1: Docker
 docker compose up --build            # http://localhost:8080
@@ -186,8 +186,9 @@ npm run dev:web
 
 ## Автотесты
 
-`npm test` — 59 тестов:
+`npm test` — 60 тестов:
 - `tests/initData.test.ts` — валидная подпись, подделанный хэш, подмена `user.id`, чужой токен, устаревший `auth_date`, будущее, нет `user.id`;
 - `tests/pricing.test.ts` — ступени до/от 10 000, «Сдаёте/Покупаете», обратный расчёт, округление, перевёрнутый спред, некорректные суммы;
 - `tests/crypto.test.ts` — TRC-20 vs ERC-20, Base58Check, форматы;
 - `tests/api.test.ts` — идемпотентность (повтор, параллельные запросы, другой payload), IDOR, fail-closed, webhook-секрет, фиксация курса, CRM-вебхуки, outbox, health.
+- `tests/ui.test.tsx` — smoke-тест интерфейса: главная и калькулятор рендерятся против реального бэкенда (jsdom).
