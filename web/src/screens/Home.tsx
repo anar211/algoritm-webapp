@@ -6,11 +6,11 @@ import { ago, officeNow, rate } from '../lib/format';
 import { haptic, inTelegram, tg } from '../lib/tg';
 import type { RatesBoard } from '../lib/api';
 
-const CASH_ROWS: { code: string; ico: string; sub: string }[] = [
-  { code: 'USD_NEW', ico: '$', sub: '₽ за 1 $, нового образца' },
-  { code: 'USD_OLD', ico: '$', sub: 'старого образца' },
-  { code: 'EUR', ico: '€', sub: '₽ за 1 €' },
-  { code: 'EUR_500', ico: '€', sub: 'купюры 500 €' },
+const CASH_ROWS: { code: string; ico: string; sub: string; tone: string }[] = [
+  { code: 'USD_NEW', ico: '$', sub: '₽ за 1 $, нового образца', tone: 'usd' },
+  { code: 'USD_OLD', ico: '$', sub: 'старого образца', tone: 'usd' },
+  { code: 'EUR', ico: '€', sub: '₽ за 1 €', tone: 'eur' },
+  { code: 'EUR_500', ico: '€', sub: 'купюры 500 €', tone: 'eur' },
 ];
 
 export function OfficePill() {
@@ -142,13 +142,13 @@ function RatesBoardCard() {
   );
 }
 
-function CashRow({ board, code, ico, sub, onOpen, trend }: { board: RatesBoard; code: string; ico: string; sub: string; onOpen: () => void; trend: (k: string) => Trend | null }) {
+function CashRow({ board, code, ico, sub, tone, onOpen, trend }: { board: RatesBoard; code: string; ico: string; sub: string; tone: string; onOpen: () => void; trend: (k: string) => Trend | null }) {
   const r = board.rates[code];
   if (!r) return null;
   return (
     <button className="board-row" onClick={onOpen} aria-label={`${r.label}: сдаёте ${rate(r.buy)}, покупаете ${rate(r.sell)} — посчитать`}>
       <span className="board-name">
-        <span className="cur-ico">{ico}</span>
+        <span className={`cur-ico ${tone}`}>{ico}</span>
         <span>
           <b>{r.label}</b>
           <small>{sub}</small>
@@ -172,7 +172,7 @@ function UsdtRows({ board, trend }: { board: RatesBoard; trend: (k: string) => T
       {rub && (
         <button className="board-row" onClick={() => push({ name: 'usdt', cashCur: 'RUB' })}>
           <span className="board-name">
-            <span className="cur-ico">₮</span>
+            <span className="cur-ico usdt">₮</span>
             <span>
               <b>USDT ⇄ ₽</b>
               <small>₽ за 1 USDT</small>
@@ -188,7 +188,7 @@ function UsdtRows({ board, trend }: { board: RatesBoard; trend: (k: string) => T
         return (
           <button key={cur} className="board-row" onClick={() => push({ name: 'usdt', cashCur: cur })}>
             <span className="board-name">
-              <span className="cur-ico">{sign}</span>
+              <span className={`cur-ico ${cur === 'USD' ? 'usd' : 'eur'}`}>{sign}</span>
               <span>
                 <b>USDT ⇄ {sign}</b>
                 <small>без пересчёта в ₽</small>
@@ -220,9 +220,27 @@ function Greeting() {
     <div className="greeting">
       <h1>
         {hello}
-        {name ? `, ${name}` : ''}
+        {name ? (
+          <>
+            , <span className="grad-text">{name}</span>
+          </>
+        ) : null}
       </h1>
       <p className="lead">Курс уже на табло — посчитайте обмен за пару тапов.</p>
+      <ul className="hero-facts" aria-label="Коротко об обмене">
+        <li>
+          <Icon name="lock" size={15} />
+          Курс на 60 мин
+        </li>
+        <li>
+          <Icon name="pin" size={15} />
+          м. Вавиловская
+        </li>
+        <li>
+          <Icon name="chat" size={15} />
+          Менеджер в чате
+        </li>
+      </ul>
     </div>
   );
 }
@@ -244,7 +262,7 @@ export function Home() {
 
       <div className="section">
         <div className="section-head">
-          <h2>Что меняем</h2>
+          <h2 className="accent">Что меняем</h2>
           <span className="muted small">расчёт за 1 тап</span>
         </div>
         <div className="tiles stagger">
@@ -276,7 +294,7 @@ export function Home() {
       </button>
 
       <div className="section card">
-        <h3 style={{ marginBottom: 14 }}>Как проходит обмен</h3>
+        <h3 className="accent" style={{ marginBottom: 16 }}>Как проходит обмен</h3>
         <Steps
           active={-1}
           items={[
@@ -289,13 +307,30 @@ export function Home() {
 
       <button className="section card card-press" style={{ width: '100%', textAlign: 'left' }} onClick={() => tab('office')}>
         <div className="row between">
-          <h3>Касса у м. Вавиловская</h3>
-          <Icon name="chev" />
+          <h3 className="accent">Касса у м. Вавиловская</h3>
+          <span className="chev">
+            <Icon name="chev" />
+          </span>
         </div>
-        <ul className="bullets mt8">
-          <li>Ежедневно 9:00–23:00</li>
-          <li>Вход с вывеской «Дополнительный офис», бесплатная парковка</li>
-          <li>Маршрут пришлёт менеджер после заявки</li>
+        <ul className="icon-list mt12">
+          <li>
+            <span className="tile-ico sm">
+              <Icon name="clock" size={16} />
+            </span>
+            Ежедневно 9:00–23:00
+          </li>
+          <li>
+            <span className="tile-ico sm">
+              <Icon name="pin" size={16} />
+            </span>
+            Вход с вывеской «Дополнительный офис», бесплатная парковка
+          </li>
+          <li>
+            <span className="tile-ico sm">
+              <Icon name="route" size={16} />
+            </span>
+            Маршрут пришлёт менеджер после заявки
+          </li>
         </ul>
       </button>
       <Disclaimer />

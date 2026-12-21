@@ -337,7 +337,7 @@ export function Toast() {
 
 export function Disclaimer({ wholesale = true }: { wholesale?: boolean }) {
   return (
-    <div className="disclaimer">
+    <div className="disclaimer" role="note">
       <p>Курсы не являются публичной офертой.</p>
       {wholesale && <p>Курс от 10 000 — для оптовой суммы, калькулятор подставляет его сам.</p>}
     </div>

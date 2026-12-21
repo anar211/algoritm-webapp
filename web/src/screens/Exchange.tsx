@@ -315,9 +315,9 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
       </div>
 
       {kind === 'cash' && (
-        <div className="chips mt12" role="radiogroup" aria-label="Тип купюр">
+        <div className="chips bills mt12" role="radiogroup" aria-label="Тип купюр">
           {CASH_TYPES.map((c) => (
-            <button key={c.code} className={`chip ${code === c.code ? 'on' : ''}`} onClick={() => (haptic.select(), setCode(c.code))}>
+            <button key={c.code} role="radio" aria-checked={code === c.code} className={`chip bill ${code === c.code ? 'on' : ''}`} onClick={() => (haptic.select(), setCode(c.code))}>
               {c.t}
             </button>
           ))}
@@ -325,11 +325,11 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
       )}
 
       <div className="calc mt12">
-        <div className="chips" style={{ marginBottom: 12 }}>
+        <div className="chips quick" style={{ marginBottom: 12 }}>
           {chips.map((v) => (
             <button
               key={v}
-              className={`chip mono ${field === chipField && Number(amount) === v ? 'on' : ''}`}
+              className={`chip mono quick ${field === chipField && Number(amount) === v ? 'on' : ''}`}
               onClick={() => {
                 haptic.select();
                 setField(chipField);

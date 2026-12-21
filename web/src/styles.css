@@ -1784,3 +1784,267 @@ textarea.input {
 .timer-val {
   transform-origin: left center;
 }
+
+/* ══ Дизайн-проход: глубина, иерархия, ритм ═════════════════════════ */
+
+/* Фон страницы: мягкое фирменное свечение сверху вместо плоской заливки */
+body {
+  background:
+    radial-gradient(130% 55% at 50% -12%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 62%),
+    radial-gradient(60% 30% at 100% 8%, color-mix(in srgb, var(--lime) 10%, transparent), transparent 70%),
+    var(--bg-page);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* Hero: крупный заголовок с плотным трекингом, имя — фирменным градиентом */
+.greeting {
+  margin: 6px 0 16px;
+}
+.greeting h1 {
+  font-size: 30px;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.grad-text {
+  background: linear-gradient(100deg, var(--violet-text) 10%, #8a63ff 60%, var(--violet-text) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.greeting .lead {
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+.hero-facts {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hero-facts::-webkit-scrollbar {
+  display: none;
+}
+.hero-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 11px 0 9px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-body);
+  background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.hero-facts li svg {
+  color: var(--violet-text);
+}
+
+/* Заголовки секций: короткий фирменный акцент слева */
+h2.accent,
+h3.accent {
+  position: relative;
+  padding-left: 12px;
+}
+h2.accent::before,
+h3.accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 0.9em;
+  border-radius: 4px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, var(--lime), var(--violet));
+}
+.section {
+  margin-top: 26px;
+}
+.section-head {
+  margin-bottom: 12px;
+}
+
+/* Табло: стеклянная рамка, цветные метки валют, крупнее цифры */
+.board {
+  box-shadow:
+    0 26px 50px -22px rgba(22, 10, 69, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.board-title {
+  font-size: 18px;
+}
+.board-val {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.cur-ico {
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.cur-ico.usd {
+  background: linear-gradient(135deg, rgba(200, 245, 96, 0.28), rgba(200, 245, 96, 0.08));
+  color: var(--lime);
+}
+.cur-ico.eur {
+  background: linear-gradient(135deg, rgba(160, 132, 255, 0.45), rgba(160, 132, 255, 0.14));
+  color: #e4dcff;
+}
+.cur-ico.usdt {
+  background: linear-gradient(135deg, rgba(80, 220, 170, 0.35), rgba(80, 220, 170, 0.1));
+  color: #b8f5dc;
+}
+.board-cols span:nth-child(2) {
+  color: rgba(200, 245, 96, 0.85);
+}
+
+/* Карточки и плитки: тонкий контур для чёткости на светлом фоне */
+.card,
+.tile,
+.calc {
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--line);
+}
+.card {
+  box-shadow: var(--shadow-card), inset 0 0 0 1px var(--line);
+}
+.tile {
+  min-height: 112px;
+  padding: 14px 12px 12px;
+  gap: 10px;
+}
+.tile b {
+  font-size: 13.5px;
+}
+.tile.primary {
+  box-shadow: var(--shadow-cta);
+}
+.tile.primary small {
+  color: rgba(255, 255, 255, 0.92);
+}
+.tile-ico.sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  flex: none;
+}
+.chev {
+  color: var(--muted);
+  display: inline-flex;
+}
+
+/* Список с иконками вместо «▸» */
+.icon-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.icon-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-body);
+}
+
+/* Шаги: вместо стрелок — линия-прогресс между номерами */
+.steps {
+  grid-template-columns: 1fr minmax(14px, 34px) 1fr minmax(14px, 34px) 1fr;
+}
+.step-arrow {
+  font-size: 0;
+  color: transparent;
+  align-self: start;
+  margin-top: 16px;
+  padding: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--line-strong), var(--violet-text));
+  opacity: 0.6;
+}
+.step-n {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Дисклеймер: аккуратная плашка с фирменной линией слева */
+.disclaimer {
+  margin-top: 18px;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+  border-left: 3px solid var(--line-strong);
+}
+
+/* ── Калькулятор ── */
+.calc {
+  border-radius: 28px;
+  padding: 14px;
+}
+.chips.bills {
+  gap: 6px;
+}
+.chip.bill {
+  flex: 1 0 auto;
+  min-height: 44px;
+  font-size: 14px;
+  background: var(--bg-card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-soft);
+}
+.chip.bill.on {
+  background: var(--violet);
+  color: #fff;
+  border-color: var(--violet);
+  box-shadow: var(--shadow-cta);
+}
+.chips.quick {
+  gap: 6px;
+}
+.chip.quick {
+  flex: 1 0 auto;
+  min-height: 34px;
+  font-size: 12.5px;
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+}
+.chip.quick.on {
+  border-style: solid;
+  border-color: var(--violet-text);
+  color: var(--violet-text);
+  background: var(--tint-violet);
+}
+.field {
+  border-radius: 20px;
+}
+.amount-input {
+  font-size: 32px;
+}
+.rate-line {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  font-weight: 600;
+}
+.rate-line .num {
+  font-size: 15px;
+  font-weight: 700;
+}
+.seg {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
