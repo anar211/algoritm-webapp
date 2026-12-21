@@ -103,6 +103,7 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
             ? { product: 'cash', code, side, amount, amountField: field }
             : { product: 'usdt', cashCur, side, amount, amountField: field };
         const q = await api<QuoteRes>('/api/quote', { body });
+        if (!q || !q.give || !q.get) throw new ApiError(500, 'BAD_QUOTE', 'Не удалось посчитать');
         if (!ctrl.cancelled) {
           setQuote(q);
           setQuoteErr(null);
@@ -130,7 +131,7 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
 
   const shown = (f: Field) => {
     if (f === field) return groupDigits(amount);
-    const v = f === 'give' ? quote?.give.amount : quote?.get.amount;
+    const v = f === 'give' ? quote?.give?.amount : quote?.get?.amount;
     return v ? groupDigits(String(Number(v)).replace(/\.0+$/, '')) : '';
   };
 

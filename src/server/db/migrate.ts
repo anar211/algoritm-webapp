@@ -1,9 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import type { Db } from './db.js';
 
 /** Каталог migrations/ в корне проекта (работает и из src/, и из dist/). */
-export const MIGRATIONS_DIR = fileURLToPath(new URL('../../../migrations/', import.meta.url));
+export const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../../migrations') + '/';
 
 /**
  * Простой и предсказуемый раннер: каждая миграция в своей транзакции,

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { Icon, Toast } from './components/ui';
 import { useNav, useSource, type Route, type Tab } from './lib/store';
 import { useConfig, useDeals } from './lib/hooks';
@@ -85,6 +85,36 @@ function RouteView({ r }: { r: Route }) {
   }
 }
 
+/** Ошибка рендера не должна оставлять пустой экран: показываем состояние error с выходом на главную. */
+class Boundary extends Component<{ children: ReactNode; resetKey: string }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null });
+  }
+  componentDidCatch(error: Error) {
+    console.error('[ui]', error);
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="screen">
+        <div className="state error card flat">
+          <div className="state-ico">!</div>
+          <h3>Экран не открылся</h3>
+          <p>Попробуйте ещё раз — мы уже знаем о проблеме.</p>
+          <button className="btn btn-ghost btn-sm" onClick={() => useNav.getState().reset([{ name: 'tab', tab: 'home' }])}>
+            На главную
+          </button>
+          <p className="tiny muted mt12">{String(this.state.error.message).slice(0, 160)}</p>
+        </div>
+      </div>
+    );
+  }
+}
+
 export function App() {
   const stack = useNav((s) => s.stack);
   const dir = useNav((s) => s.dir);
@@ -107,16 +137,20 @@ export function App() {
       {top.name === 'tab' ? (
         <>
           <main key={key} className={`screen ${dir < 0 ? 'back' : ''}`}>
-            {top.tab === 'home' && <Home />}
-            {top.tab === 'deals' && <Deals />}
-            {top.tab === 'chat' && <Chat asTab />}
-            {top.tab === 'office' && <Office />}
+            <Boundary resetKey={key}>
+              {top.tab === 'home' && <Home />}
+              {top.tab === 'deals' && <Deals />}
+              {top.tab === 'chat' && <Chat asTab />}
+              {top.tab === 'office' && <Office />}
+            </Boundary>
           </main>
           <TabBar current={top.tab} />
         </>
       ) : (
-        <main key={key} className={dir < 0 ? 'back-wrap' : ''}>
-          <RouteView r={top} />
+        <main key={key}>
+          <Boundary resetKey={key}>
+            <RouteView r={top} />
+          </Boundary>
         </main>
       )}
       <Toast />

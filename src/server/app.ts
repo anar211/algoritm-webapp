@@ -1,6 +1,7 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 import type { AppContext } from './context.js';
 import { HttpError } from './context.js';
@@ -40,7 +41,7 @@ import { MAX_UPLOAD_BYTES, readSignedUpload, saveUpload } from './services/uploa
 import { handleUpdate } from './bot/handlers.js';
 import { DEAL_STATUSES } from './domain/deals.js';
 
-const WEB_DIST = fileURLToPath(new URL('../../dist/web/', import.meta.url));
+const WEB_DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist/web') + '/';
 
 const idParam = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
