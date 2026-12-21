@@ -691,6 +691,7 @@ h3 {
   padding: 16px;
 }
 .field {
+  display: block;
   border-radius: 22px;
   padding: 12px 14px 14px;
   background: var(--bg-subtle);

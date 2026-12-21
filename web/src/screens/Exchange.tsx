@@ -14,10 +14,10 @@ type CashCur = 'RUB' | 'USD' | 'EUR';
 type Network = 'TRC20' | 'ERC20';
 
 const CASH_TYPES = [
-  { code: 'USD_NEW', t: '$ новые', unit: 'USD' },
-  { code: 'USD_OLD', t: '$ старые', unit: 'USD' },
-  { code: 'EUR', t: '€', unit: 'EUR' },
-  { code: 'EUR_500', t: '€ 500', unit: 'EUR' },
+  { code: 'USD_NEW', t: '$ новые', short: 'новые', unit: 'USD' },
+  { code: 'USD_OLD', t: '$ старые', short: 'старые', unit: 'USD' },
+  { code: 'EUR', t: '€', short: 'евро', unit: 'EUR' },
+  { code: 'EUR_500', t: '€ 500', short: 'по 500', unit: 'EUR' },
 ];
 
 const TRC_RE = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
@@ -352,7 +352,7 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
               aria-label={`Отдаю, ${giveCur}`}
             />
             <span className="cur-pill">
-              <span className="mono">{SIGN[giveCur] ?? giveCur}</span> {giveCur === 'USDT' ? 'USDT' : giveCur === 'RUB' ? 'Рубли' : unit === giveCur && kind === 'cash' ? CASH_TYPES.find((c) => c.code === code)?.t : giveCur}
+              <span className="mono">{SIGN[giveCur] ?? giveCur}</span> {giveCur === 'USDT' ? 'USDT' : giveCur === 'RUB' ? 'Рубли' : unit === giveCur && kind === 'cash' ? CASH_TYPES.find((c) => c.code === code)?.short : giveCur}
             </span>
           </div>
         </label>
@@ -380,7 +380,7 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
               />
             )}
             <span className="cur-pill">
-              <span className="mono">{SIGN[getCur] ?? getCur}</span> {getCur === 'USDT' ? 'USDT' : getCur === 'RUB' ? 'Рубли' : kind === 'cash' ? CASH_TYPES.find((c) => c.code === code)?.t : getCur}
+              <span className="mono">{SIGN[getCur] ?? getCur}</span> {getCur === 'USDT' ? 'USDT' : getCur === 'RUB' ? 'Рубли' : kind === 'cash' ? CASH_TYPES.find((c) => c.code === code)?.short : getCur}
             </span>
           </div>
         </label>
