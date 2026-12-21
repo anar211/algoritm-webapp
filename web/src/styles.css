@@ -2215,3 +2215,9 @@ h3.accent::before {
   font-size: 11px;
   color: var(--muted);
 }
+.crypto-row .coin-val {
+  min-width: 112px;
+}
+.crypto-row .spark {
+  margin-left: auto;
+}
