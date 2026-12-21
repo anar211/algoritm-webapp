@@ -30,6 +30,20 @@ const qc = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: true, retry: 2 } },
 });
 
+// Заставка держится минимум ~0.9 c (чтобы анимация логотипа доиграла) и плавно уходит после первого рендера
+const splashStart = performance.now();
+function hideSplash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  const wait = Math.max(0, 900 - (performance.now() - splashStart));
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 500);
+  }, wait);
+}
+requestAnimationFrame(() => requestAnimationFrame(hideSplash));
+setTimeout(hideSplash, 4000); // страховка
+
 createRoot(document.getElementById('root')!, {
   onUncaughtError: (err, info) => setTimeout(() => showFatal(String((err as Error)?.stack ?? err) + ' @ ' + String(info?.componentStack ?? '').slice(0, 200)), 0),
 }).render(

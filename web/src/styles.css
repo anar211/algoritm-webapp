@@ -1634,3 +1634,40 @@ textarea.input {
 .office-hero {
   animation: rise 0.4s var(--ease) both;
 }
+
+/* Живое свечение табло: медленно «дышащая» аврора фирменных цветов */
+.board {
+  isolation: isolate;
+}
+.board .aurora {
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background:
+    radial-gradient(35% 30% at 25% 30%, rgba(122, 82, 244, 0.55), transparent 70%),
+    radial-gradient(30% 28% at 75% 65%, rgba(200, 245, 96, 0.16), transparent 70%),
+    radial-gradient(40% 35% at 60% 20%, rgba(91, 43, 239, 0.45), transparent 70%);
+  filter: blur(18px);
+  animation: aurora 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes aurora {
+  0% {
+    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 3%, 0) rotate(8deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-3%, 6%, 0) rotate(-6deg) scale(1.02);
+  }
+}
+.board-head,
+.board-tabs,
+.board-cols,
+.board-row,
+.board-foot,
+.board-stale {
+  position: relative;
+  z-index: 1;
+}

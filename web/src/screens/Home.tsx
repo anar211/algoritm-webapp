@@ -79,6 +79,7 @@ function RatesBoardCard() {
 
   return (
     <section className="board" aria-label="Табло курсов">
+      <span className="aurora" aria-hidden="true" />
       <div className="board-head">
         <span className="board-title">Курс, ₽</span>
         <span className="board-live">
