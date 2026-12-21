@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Brand, Disclaimer, ErrorState, Icon, Sk, Steps, useNow } from '../components/ui';
 import { useNav } from '../lib/store';
 import { isStale, useRates } from '../lib/hooks';
 import { ago, officeNow, rate } from '../lib/format';
-import { haptic, inTelegram } from '../lib/tg';
+import { haptic, inTelegram, tg } from '../lib/tg';
 import type { RatesBoard } from '../lib/api';
 
 const CASH_ROWS: { code: string; ico: string; sub: string }[] = [
@@ -24,12 +24,56 @@ export function OfficePill() {
   );
 }
 
+/** Живые стрелки: сравниваем с прошлым значением и подсвечиваем изменение ~8 секунд. */
+type Trend = { dir: 1 | -1; at: number };
+function useTrends(values: Record<string, number | null | undefined>) {
+  const prev = useRef<Record<string, number>>({});
+  const trends = useRef<Record<string, Trend>>({});
+  const sig = JSON.stringify(values);
+  useEffect(() => {
+    for (const [k, v] of Object.entries(values)) {
+      if (typeof v !== 'number') continue;
+      const p = prev.current[k];
+      if (p !== undefined && p !== v) trends.current[k] = { dir: v > p ? 1 : -1, at: Date.now() };
+      prev.current[k] = v;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+  return (k: string): Trend | null => {
+    const t = trends.current[k];
+    return t && Date.now() - t.at < 8000 ? t : null;
+  };
+}
+
+function Val({ v, trend, buy, decimals = 2, text }: { v: number | null; trend: Trend | null; buy?: boolean; decimals?: number; text?: string }) {
+  return (
+    <span className={`board-val num ${buy ? 'buy' : ''}`}>
+      <span key={String(v)} className="flash">
+        {text ?? rate(v, decimals)}
+      </span>
+      {trend && <i className={`trend ${trend.dir > 0 ? 'up' : 'down'}`}>{trend.dir > 0 ? '▲' : '▼'}</i>}
+    </span>
+  );
+}
+
 function RatesBoardCard() {
-  const { data, isLoading, isError, refetch, dataUpdatedAt } = useRates();
+  const { data, isLoading, isError, refetch } = useRates();
   const push = useNav((s) => s.push);
   const [tab, setTab] = useState<'cash' | 'usdt'>('cash');
   useNow(5_000);
   const stale = isStale(data);
+  const vals: Record<string, number | null | undefined> = {};
+  if (data) {
+    for (const [k, r] of Object.entries(data.rates)) {
+      vals[k + ':b'] = r.buy;
+      vals[k + ':s'] = r.sell;
+    }
+    for (const [k, r] of Object.entries(data.usdt)) {
+      vals[k + ':b'] = r.buy;
+      vals[k + ':s'] = r.sell;
+    }
+  }
+  const trend = useTrends(vals);
 
   if (isError && !data) return <ErrorState text="Табло курсов не загрузилось" onRetry={() => refetch()} />;
 
@@ -85,9 +129,9 @@ function RatesBoardCard() {
           <span>Курс обновляется. Чтобы не показывать устаревшую цену, табло вернётся через минуту.</span>
         </div>
       ) : tab === 'cash' ? (
-        CASH_ROWS.map((r) => <CashRow key={r.code} board={data} {...r} stamp={dataUpdatedAt} onOpen={() => push({ name: 'cash', code: r.code })} />)
+        CASH_ROWS.map((r) => <CashRow key={r.code} board={data} {...r} trend={trend} onOpen={() => push({ name: 'cash', code: r.code })} />)
       ) : (
-        <UsdtRows board={data} stamp={dataUpdatedAt} />
+        <UsdtRows board={data} trend={trend} />
       )}
       <div className="board-foot">
         <span>Курсы не являются публичной офертой</span>
@@ -97,7 +141,7 @@ function RatesBoardCard() {
   );
 }
 
-function CashRow({ board, code, ico, sub, onOpen, stamp }: { board: RatesBoard; code: string; ico: string; sub: string; onOpen: () => void; stamp: number }) {
+function CashRow({ board, code, ico, sub, onOpen, trend }: { board: RatesBoard; code: string; ico: string; sub: string; onOpen: () => void; trend: (k: string) => Trend | null }) {
   const r = board.rates[code];
   if (!r) return null;
   return (
@@ -109,25 +153,19 @@ function CashRow({ board, code, ico, sub, onOpen, stamp }: { board: RatesBoard; 
           <small>{sub}</small>
         </span>
       </span>
-      <span className="board-val buy num">
-        <span key={`${stamp}b`} className="flash">
-          {rate(r.buy)}
-        </span>
-      </span>
-      <span className="board-val num">
-        <span key={`${stamp}s`} className="flash">
-          {rate(r.sell)}
-        </span>
-      </span>
+      <Val v={r.buy} buy trend={trend(code + ':b')} />
+      <Val v={r.sell} trend={trend(code + ':s')} />
     </button>
   );
 }
 
-function UsdtRows({ board, stamp }: { board: RatesBoard; stamp: number }) {
+function UsdtRows({ board, trend }: { board: RatesBoard; trend: (k: string) => Trend | null }) {
   const push = useNav((s) => s.push);
   const rub = board.usdt.USDT_RUB;
-  const usd = board.usdt.USDT_USD;
-  const eur = board.usdt.USDT_EUR;
+  const fx: ['USD' | 'EUR', string][] = [
+    ['USD', '$'],
+    ['EUR', '€'],
+  ];
   return (
     <>
       {rub && (
@@ -139,48 +177,54 @@ function UsdtRows({ board, stamp }: { board: RatesBoard; stamp: number }) {
               <small>₽ за 1 USDT</small>
             </span>
           </span>
-          <span className="board-val buy num">
-            <span key={`${stamp}b`} className="flash">
-              {rate(rub.buy)}
-            </span>
-          </span>
-          <span className="board-val num">
-            <span key={`${stamp}s`} className="flash">
-              {rate(rub.sell)}
-            </span>
-          </span>
+          <Val v={rub.buy} buy trend={trend('USDT_RUB:b')} />
+          <Val v={rub.sell} trend={trend('USDT_RUB:s')} />
         </button>
       )}
-      {[
-        ['USD', usd, '$'],
-        ['EUR', eur, '€'],
-      ].map(([cur, r, sign]) =>
-        r && typeof r === 'object' ? (
-          <button key={cur as string} className="board-row" onClick={() => push({ name: 'usdt', cashCur: cur as 'USD' | 'EUR' })}>
+      {fx.map(([cur, sign]) => {
+        const r = board.usdt[`USDT_${cur}`];
+        if (!r) return null;
+        return (
+          <button key={cur} className="board-row" onClick={() => push({ name: 'usdt', cashCur: cur })}>
             <span className="board-name">
-              <span className="cur-ico">{sign as string}</span>
+              <span className="cur-ico">{sign}</span>
               <span>
-                <b>USDT ⇄ {sign as string}</b>
+                <b>USDT ⇄ {sign}</b>
                 <small>без пересчёта в ₽</small>
               </span>
             </span>
-            <span className="board-val buy num">{r.buyPct ?? '—'}</span>
-            <span className="board-val num">{r.sellPct ?? '—'}</span>
+            <Val v={r.buy} buy text={r.buyPct ?? '—'} trend={trend(`USDT_${cur}:b`)} />
+            <Val v={r.sell} text={r.sellPct ?? '—'} trend={trend(`USDT_${cur}:s`)} />
           </button>
-        ) : null,
-      )}
+        );
+      })}
     </>
   );
 }
 
-const TILES: { t: string; ico: string; go: Parameters<ReturnType<typeof useNav.getState>['push']>[0]; primary?: boolean }[] = [
-  { t: 'Наличные $ / €', ico: '$€', go: { name: 'cash' }, primary: true },
-  { t: 'USDT ⇄ Рубли', ico: '₮₽', go: { name: 'usdt', cashCur: 'RUB' } },
-  { t: 'USDT ⇄ $ / €', ico: '₮$', go: { name: 'usdt', cashCur: 'USD' } },
-  { t: 'Ветхие купюры', ico: '%', go: { name: 'worn' } },
-  { t: 'Инвойсы за рубежом', ico: '⇢', go: { name: 'invoice' } },
-  { t: 'Перестановки', ico: '⇄', go: { name: 'xfer' } },
+const TILES: { t: string; sub: string; ico: string; go: Parameters<ReturnType<typeof useNav.getState>['push']>[0]; primary?: boolean }[] = [
+  { t: 'Наличные $ / €', sub: 'новые, старые, 500 €', ico: 'cash', go: { name: 'cash' }, primary: true },
+  { t: 'USDT ⇄ Рубли', sub: 'TRC-20 · ERC-20', ico: 'usdt', go: { name: 'usdt', cashCur: 'RUB' } },
+  { t: 'USDT ⇄ $ / €', sub: 'без пересчёта в ₽', ico: 'usdtfx', go: { name: 'usdt', cashCur: 'USD' } },
+  { t: 'Ветхие купюры', sub: 'лесенка курса', ico: 'worn', go: { name: 'worn' } },
+  { t: 'Инвойсы', sub: 'от 10 000 $', ico: 'invoice', go: { name: 'invoice' } },
+  { t: 'Перестановки', sub: 'города и 10 стран', ico: 'globe', go: { name: 'xfer' } },
 ];
+
+function Greeting() {
+  const name = tg?.initDataUnsafe?.user?.first_name;
+  const h = new Date().getHours(); // по времени пользователя
+  const hello = h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
+  return (
+    <div className="greeting">
+      <h1>
+        {hello}
+        {name ? `, ${name}` : ''}
+      </h1>
+      <p className="lead">Курс уже на табло — посчитайте обмен за пару тапов.</p>
+    </div>
+  );
+}
 
 export function Home() {
   const push = useNav((s) => s.push);
@@ -191,6 +235,7 @@ export function Home() {
         <Brand />
         <OfficePill />
       </div>
+      <Greeting />
       {!inTelegram && (
         <div className="dev-banner">Вы открыли превью в браузере: курсы и калькулятор работают, а заявку можно оформить из Telegram.</div>
       )}
@@ -201,11 +246,16 @@ export function Home() {
           <h2>Что меняем</h2>
           <span className="muted small">расчёт за 1 тап</span>
         </div>
-        <div className="tiles">
+        <div className="tiles stagger">
           {TILES.map((x) => (
             <button key={x.t} className={`tile ${x.primary ? 'primary' : ''}`} onClick={() => push(x.go)}>
-              <span className="tile-ico">{x.ico}</span>
-              <b>{x.t}</b>
+              <span className="tile-ico">
+                <Icon name={x.ico} size={20} />
+              </span>
+              <span>
+                <b>{x.t}</b>
+                <small>{x.sub}</small>
+              </span>
             </button>
           ))}
         </div>

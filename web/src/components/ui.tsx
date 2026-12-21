@@ -80,6 +80,46 @@ const P: Record<string, ReactNode> = {
     </>
   ),
   shield: <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />,
+  cash: (
+    <>
+      <rect x="2.5" y="6" width="19" height="12" rx="3" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M6 9.5v5M18 9.5v5" />
+    </>
+  ),
+  usdt: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 8h8M12 8v9M8.5 11.5c1 .6 2.2.9 3.5.9s2.5-.3 3.5-.9" />
+    </>
+  ),
+  usdtfx: (
+    <>
+      <circle cx="9" cy="12" r="6" />
+      <path d="M6.5 9.5h5M9 9.5v5" />
+      <path d="M15 6.5a6 6 0 010 11M18 8l-2.5-1.5L17 4M18 16l-2.5 1.5L17 20" />
+    </>
+  ),
+  worn: (
+    <>
+      <path d="M3 7h7l1.5 2L13 7h8v11h-8l-1.5-2L10 18H3z" />
+      <path d="M7 12.5h.01M17 12.5h.01" />
+    </>
+  ),
+  invoice: (
+    <>
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M15 3v4h4M9 12h6M9 16h4" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+    </>
+  ),
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
 };
 export function Icon({ name, size = 22 }: { name: keyof typeof P | string; size?: number }) {
   return (
@@ -284,6 +324,69 @@ export function Disclaimer({ wholesale = true }: { wholesale?: boolean }) {
     <div className="disclaimer">
       <p>Курсы не являются публичной офертой.</p>
       {wholesale && <p>Курс от 10 000 — для оптовой суммы, калькулятор подставляет его сам.</p>}
+    </div>
+  );
+}
+
+/* ── Плавная «прокрутка» чисел ─────────────────────────────────────── */
+export function useTween(target: number, ms = 420): number {
+  const [v, setV] = useState(target);
+  const from = useRef(target);
+  const raf = useRef(0);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return;
+    const start = performance.now();
+    const a = from.current;
+    cancelAnimationFrame(raf.current);
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / ms);
+      const e = 1 - Math.pow(1 - k, 3);
+      const cur = a + (target - a) * e;
+      setV(cur);
+      from.current = cur;
+      if (k < 1) raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [target, ms]);
+  return v;
+}
+
+/* ── Конфетти фирменных цветов ─────────────────────────────────────── */
+const CONFETTI_COLORS = ['#C8F560', '#5B2BEF', '#7A52F4', '#FFFFFF', '#C8F560', '#A58BFF'];
+export function Confetti() {
+  const pieces = useRef(
+    Array.from({ length: 36 }, (_, i) => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.35,
+      dur: 1.4 + Math.random() * 1.1,
+      rot: Math.random() * 360,
+      drift: (Math.random() - 0.5) * 140,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      w: 6 + Math.random() * 6,
+      round: Math.random() > 0.6,
+    })),
+  ).current;
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <i
+          key={i}
+          style={
+            {
+              left: `${p.left}%`,
+              width: p.w,
+              height: p.round ? p.w : p.w * 1.6,
+              borderRadius: p.round ? '50%' : 2,
+              background: p.color,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.dur}s`,
+              '--rot': `${p.rot}deg`,
+              '--drift': `${p.drift}px`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
     </div>
   );
 }

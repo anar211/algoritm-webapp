@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Disclaimer, Icon, LockTimer, MainCta, NavHeader, Sk, Steps, useToast } from '../components/ui';
+import { Confetti, Disclaimer, Icon, LockTimer, MainCta, NavHeader, Sk, Steps, useToast, useTween } from '../components/ui';
 import { api, ApiError, newIdempotencyKey, type Deal, type LockRes, type QuoteRes } from '../lib/api';
 import { SIGN, groupDigits, money, rate as fmtRate, sanitizeAmount } from '../lib/format';
 import { haptic, canMutate, setVerticalSwipes, storage } from '../lib/tg';
@@ -129,10 +129,15 @@ export function Exchange({ kind, initialCode, initialCashCur }: { kind: Kind; in
   const addr = addrState(network, address);
   const canLock = Boolean(quote) && !belowMin && !quoting && !stale && (!needAddress || addr.ok);
 
+  // Рассчитанная сторона «докручивается» до нового значения — видно, что сервер пересчитал
+  const otherTarget = Number((field === 'give' ? quote?.get?.amount : quote?.give?.amount) ?? 0);
+  const tweened = useTween(otherTarget);
   const shown = (f: Field) => {
     if (f === field) return groupDigits(amount);
-    const v = f === 'give' ? quote?.give?.amount : quote?.get?.amount;
-    return v ? groupDigits(String(Number(v)).replace(/\.0+$/, '')) : '';
+    if (!quote) return '';
+    const v = Math.abs(tweened - otherTarget) < 0.005 ? otherTarget : tweened;
+    const str = Number.isInteger(Math.round(v * 100) / 100) ? String(Math.round(v)) : v.toFixed(2).replace(/0$/, '');
+    return groupDigits(str);
   };
 
   const onInput = (f: Field, raw: string) => {
@@ -516,8 +521,9 @@ export function Success({ deal }: { deal: Deal }) {
   const nav = useNav();
   return (
     <div className="screen has-cta">
-      <div className="center" style={{ paddingTop: 24 }}>
-        <div className="state-ico" style={{ background: 'var(--lime)', color: 'var(--ink)', width: 76, height: 76, borderRadius: 26 }}>
+      <Confetti />
+      <div className="center success-hero" style={{ paddingTop: 24 }}>
+        <div className="state-ico success-badge" style={{ background: 'var(--lime)', color: 'var(--ink)', width: 76, height: 76, borderRadius: 26 }}>
           <Icon name="check" size={36} />
         </div>
         <h1>Заявка №{deal.id} принята</h1>

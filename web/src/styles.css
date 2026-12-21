@@ -1484,3 +1484,153 @@ textarea.input {
   font-size: 12.5px;
   font-weight: 600;
 }
+
+/* ── Полировка: живость и праздник ────────────────────────────────── */
+.greeting {
+  margin: 2px 0 14px;
+}
+.greeting h1 {
+  font-size: 24px;
+}
+.greeting .lead {
+  margin-top: 4px;
+}
+.tile small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.tile.primary small {
+  color: rgba(255, 255, 255, 0.78);
+}
+.tile-ico svg {
+  display: block;
+}
+.board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 45%, transparent 60%);
+  transform: translateX(-120%);
+  animation: glare 7s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes glare {
+  0%, 70% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+.board-val {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.trend {
+  font-style: normal;
+  font-size: 9px;
+  line-height: 1;
+  animation: trend-in 0.5s var(--ease) both;
+}
+.trend.up {
+  color: var(--lime);
+}
+.trend.down {
+  color: #ff9c9c;
+}
+@keyframes trend-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+  }
+}
+.stagger > * {
+  animation: rise 0.45s var(--ease) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.11s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.19s; }
+.stagger > *:nth-child(6) { animation-delay: 0.23s; }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.tile.primary {
+  position: relative;
+  overflow: hidden;
+}
+.tile.primary::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  top: -18px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 245, 96, 0.45), transparent 65%);
+}
+.confetti {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
+}
+.confetti i {
+  position: absolute;
+  top: -20px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 75vh, 0) rotate(calc(var(--rot) + 540deg));
+  }
+}
+.success-badge {
+  animation: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: 0 0 0 10px rgba(200, 245, 96, 0.22), 0 0 0 22px rgba(200, 245, 96, 0.1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.tabbar button.on svg {
+  animation: tab-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tab-bounce {
+  40% {
+    transform: translateY(-3px) scale(1.1);
+  }
+}
+.card,
+.calc,
+.board,
+.timer,
+.office-hero {
+  animation: rise 0.4s var(--ease) both;
+}
