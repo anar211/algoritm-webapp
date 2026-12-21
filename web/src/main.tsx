@@ -15,9 +15,9 @@ function showFatal(msg: string) {
   if (!el || el.childElementCount > 0) return;
   el.innerHTML = '<div style="padding:32px 20px;text-align:center;font-family:Manrope,system-ui,sans-serif"><h3>Приложение не загрузилось</h3><p style="color:#6B6390">Обновите страницу или перезапустите приложение.</p><p style="color:#6B6390;font-size:11px" id="fatal-msg"></p></div>';
   const m = document.getElementById('fatal-msg');
-  if (m) m.textContent = msg.slice(0, 300);
+  if (m) m.textContent = msg.slice(0, 900);
 }
-window.addEventListener('error', (e) => setTimeout(() => showFatal(String(e.message)), 0));
+window.addEventListener('error', (e) => setTimeout(() => showFatal(String(e.error?.stack ?? e.message)), 0));
 window.addEventListener('unhandledrejection', (e) => setTimeout(() => showFatal(String((e as PromiseRejectionEvent).reason)), 0));
 
 try {
@@ -31,7 +31,7 @@ const qc = new QueryClient({
 });
 
 createRoot(document.getElementById('root')!, {
-  onUncaughtError: (err) => setTimeout(() => showFatal(String((err as Error)?.message ?? err)), 0),
+  onUncaughtError: (err, info) => setTimeout(() => showFatal(String((err as Error)?.stack ?? err) + ' @ ' + String(info?.componentStack ?? '').slice(0, 200)), 0),
 }).render(
   <StrictMode>
     <QueryClientProvider client={qc}>

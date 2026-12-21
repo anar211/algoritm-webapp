@@ -9,6 +9,7 @@ export default defineConfig({
     outDir: fileURLToPath(new URL('../dist/web', import.meta.url)),
     emptyOutDir: true,
     sourcemap: false,
+    minify: false,
     target: 'es2020',
   },
   server: { port: 5173, proxy: { '/api': 'http://localhost:8080' } },
