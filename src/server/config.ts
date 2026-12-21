@@ -41,6 +41,7 @@ const EnvSchema = z.object({
   ALLOW_INSECURE_DEV: bool,
   APP_VERSION: opt,
   RAILWAY_GIT_COMMIT_SHA: opt,
+  RAILWAY_PUBLIC_DOMAIN: opt,
 });
 
 export type Config = ReturnType<typeof loadConfig>;
@@ -55,7 +56,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     isProd,
     insecureDev,
     version: e.APP_VERSION ?? e.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev',
-    publicUrl: e.PUBLIC_URL?.replace(/\/+$/, ''),
+    // На Railway домен подставляется автоматически, PUBLIC_URL можно не задавать
+    publicUrl: (e.PUBLIC_URL ?? (e.RAILWAY_PUBLIC_DOMAIN ? `https://${e.RAILWAY_PUBLIC_DOMAIN}` : undefined))?.replace(/\/+$/, ''),
   };
 }
 
@@ -67,7 +69,6 @@ export function secretProblems(c: Config): string[] {
     ['RATES_SYNC_SECRET', c.RATES_SYNC_SECRET],
     ['CRM_WEBHOOK_SECRET', c.CRM_WEBHOOK_SECRET],
     ['UPLOADS_SIGNING_SECRET', c.UPLOADS_SIGNING_SECRET],
-    ['SESSION_SECRET', c.SESSION_SECRET],
   ];
   const seen = new Map<string, string>();
   for (const [name, val] of named) {
@@ -82,6 +83,7 @@ export function secretProblems(c: Config): string[] {
     if (dup) problems.push(`${name} совпадает с ${dup}`);
     seen.set(val, name);
   }
+  if (c.SESSION_SECRET && seen.has(c.SESSION_SECRET)) problems.push('SESSION_SECRET совпадает с другим секретом');
   if (!c.TELEGRAM_BOT_TOKEN) problems.push('TELEGRAM_BOT_TOKEN не задан');
   return problems;
 }
